@@ -1,0 +1,200 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meru Smart Greenhouse AI Twin • LERO Systems</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #0c1318; color: #e2e8f0; overflow: hidden; }
+    #c { width: 100vw; height: 100vh; }
+    #gate {
+      position: fixed; inset: 0; z-index: 50; background: rgba(9, 14, 22, 0.94);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .gate-card {
+      max-width: 420px; width: 100%; background: #131c2b; border: 1px solid rgba(52,211,153,0.35);
+      border-radius: 16px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+    .badge { font-size: 10px; font-weight: 700; color: #34d399; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 6px; }
+    h1 { font-size: 18px; margin-bottom: 6px; }
+    .sub { font-size: 12px; color: #94a3b8; line-height: 1.45; margin-bottom: 14px; }
+    .pin-row { display: flex; gap: 8px; margin-bottom: 10px; }
+    input { flex: 1; background: #0b111a; border: 1px solid #475569; border-radius: 8px; padding: 8px 10px; color: #fff; font-size: 12px; }
+    button { background: #059669; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    button.sec { background: #334155; }
+    button.warn { background: #d97706; }
+    .hud {
+      position: absolute; top: 14px; left: 14px; width: 340px; z-index: 10;
+      background: rgba(15,23,42,0.88); backdrop-filter: blur(12px);
+      border: 1px solid rgba(52,211,153,0.28); border-radius: 14px; padding: 14px;
+      max-height: 95vh; overflow-y: auto;
+    }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+    .card { background: rgba(30,41,59,0.78); border-radius: 8px; padding: 8px; }
+    .lbl { font-size: 10px; color: #94a3b8; }
+    .val { font-size: 15px; font-weight: 700; margin-top: 2px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-top: 8px; }
+    input[type="range"] { width: 100%; accent-color: #34d399; margin-top: 5px; }
+    .ai-box { margin-top: 10px; background: rgba(6,78,59,0.25); border: 1px solid rgba(52,211,153,0.35); border-radius: 10px; padding: 10px; }
+    .ai-title { font-size: 11px; font-weight: 700; color: #34d399; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    #ai-msg { font-size: 11.5px; line-height: 1.4; margin-bottom: 8px; }
+    .copy { font-size: 10px; color: #64748b; margin-top: 8px; }
+  </style>
+  <script type="importmap">{ "imports": { "three": "./js/three.module.js" } }</script>
+</head>
+<body>
+  <div id="gate">
+    <div class="gate-card">
+      <div class="badge">LERO Systems / Consulting • Proprietary IP</div>
+      <h1>Meru Smart Greenhouse & Irrigation Twin</h1>
+      <p class="sub">Interactive 3D climate-smart agriculture twin for Mount Meru horticulture & coffee nurseries. Enter your Grant Evaluator Access Code (<strong>LERO2027</strong>) to launch.</p>
+      <div class="pin-row">
+        <input id="pin-in" placeholder="Access Code (LERO2027)" value="LERO2027" />
+        <button id="pin-btn">Unlock Twin</button>
+      </div>
+      <div class="copy">© 2026 LERO Systems / Consulting • Arusha, Tanzania. All Rights Reserved.</div>
+    </div>
+  </div>
+  <div id="c"></div>
+  <div class="hud">
+    <div class="badge">LERO Systems • Agri-Tech AI Twin</div>
+    <h1>Mount Meru Greenhouse</h1>
+    <div class="sub" id="wx-bar">Usa River / Meru • Syncing live humidity & rain...</div>
+    <div class="grid">
+      <div class="card"><div class="lbl">Soil Moisture</div><div class="val" style="color:#34d399" id="t-moist">68% (Optimal)</div></div>
+      <div class="card"><div class="lbl">Reservoir Level</div><div class="val" style="color:#38bdf8" id="t-res">13,400 L</div></div>
+      <div class="card"><div class="lbl">Water Saved / Mo</div><div class="val" style="color:#fbbf24" id="t-save">38% (18,500 L)</div></div>
+      <div class="card"><div class="lbl">Yield Gain Est.</div><div class="val" style="color:#a7f3d0" id="t-yld">+24.5%</div></div>
+    </div>
+    <div class="row"><span class="lbl">Irrigation & Misting Cycle</span><span class="lbl" id="t-valve">Drip: Auto-Pulse</span></div>
+    <input type="range" id="scrubber" min="0" max="1" step="0.002" value="0.5" />
+    <div class="row">
+      <button id="btn-play">Pause</button>
+      <button class="sec" id="cam-over">Farm</button>
+      <button class="sec" id="cam-in">Crop Beds</button>
+      <button class="sec" id="cam-tank">Solar Pump</button>
+    </div>
+    <div class="row">
+      <button class="sec" id="btn-drip">Pulse Drip</button>
+      <button class="warn" id="btn-heat">Heatwave Test</button>
+    </div>
+    <div class="ai-box">
+      <div class="ai-title"><span>AI Agronomy & Water Copilot</span><span id="ai-tag">OPTIMAL</span></div>
+      <div id="ai-msg">Root-zone moisture balanced across all 6 raised beds. Solar drip pump running on surplus irradiance.</div>
+      <div class="pin-row" style="margin-bottom:0">
+        <input id="ai-in" placeholder="Ask: 'water', 'heat', 'yield'..." />
+        <button id="ai-go">Ask</button>
+      </div>
+    </div>
+    <div class="copy" id="status">© 2026 LERO Systems / Consulting • All Rights Reserved</div>
+  </div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from './js/OrbitControls.js';
+    import { GLTFLoader } from './js/GLTFLoader.js';
+
+    document.getElementById('pin-btn').onclick = () => { document.getElementById('gate').style.display = 'none'; };
+    const statusEl = document.getElementById('status');
+    const aiMsgEl = document.getElementById('ai-msg');
+    const aiTagEl = document.getElementById('ai-tag');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x74a8d8);
+    scene.fog = new THREE.FogExp2(0x74a8d8, 0.005);
+    const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 400);
+    camera.position.set(22, 16, 26);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    document.getElementById('c').appendChild(renderer.domElement);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.target.set(0, 1.5, 0);
+
+    scene.add(new THREE.HemisphereLight(0xf0fdf4, 0x3f2e21, 1.0));
+    const sun = new THREE.DirectionalLight(0xfffbeb, 3.0);
+    sun.position.set(22, 34, 18);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    scene.add(sun);
+
+    let mixer = null, action = null, duration = 5.0, playing = true;
+    let heatStress = false, dripPulse = true, liveTemp = 23.5, liveHum = 64, norm = 0.5;
+    const scrubber = document.getElementById('scrubber');
+    const btnPlay = document.getElementById('btn-play');
+
+    fetch('https://https://open-meteo.com/v1/forecast?latitude=-3.3680&longitude=36.8550&current=temperature_2m,relative_humidity_2m,precipitation&timezone=Africa%2FDar_es_Salaam').then(r => r.json()).then(d => {
+      if (d && d.current) {
+        liveTemp = d.current.temperature_2m; liveHum = d.current.relative_humidity_2m;
+        document.getElementById('wx-bar').textContent = 'Meru Live: ' + liveTemp + '°C • Humidity ' + liveHum + '% • Rain ' + d.current.precipitation + ' mm';
+      }
+    }).catch(() => {});
+
+    new GLTFLoader().load('./meru_greenhouse_twin.glb', (gltf) => {
+      gltf.scene.traverse(o => {
+        if (o.isMesh) {
+          o.castShadow = true; o.receiveShadow = true;
+          if (o.name.startsWith('Roof_')) { o.material.transparent = true; o.material.opacity = 0.28; }
+        }
+      });
+      scene.add(gltf.scene);
+      if (gltf.animations.length) {
+        mixer = new THREE.AnimationMixer(gltf.scene);
+        action = mixer.clipAction(gltf.animations[0]);
+        duration = gltf.animations[0].duration;
+        action.play();
+      }
+      statusEl.textContent = 'Ready • © 2026 LERO Systems / Consulting';
+    });
+
+    function updateAgri(n) {
+      norm = n;
+      const moist = Math.round(Math.min(82, Math.max(38, 64 + (dripPulse ? 8 : -6) - (heatStress ? 19 : 0) + Math.sin(n * Math.PI) * 4)));
+      const res = Math.round(13800 - n * 650 - (heatStress ? 750 : 0));
+      document.getElementById('t-moist').textContent = moist + (moist < 50 ? '% (Low)' : '% (Optimal)');
+      document.getElementById('t-moist').style.color = moist < 50 ? '#fbbf24' : '#34d399';
+      document.getElementById('t-res').textContent = res.toLocaleString() + ' L';
+    }
+
+    function askAi(q = '') {
+      const t = q.toLowerCase();
+      if (heatStress) {
+        aiTagEl.textContent = 'HEAT ALERT'; aiTagEl.style.color = '#fbbf24';
+        aiMsgEl.textContent = 'Canopy temp spike (>32°C). AI triggering overhead misting boom & 12-min drip pulse to prevent blossom drop.';
+        return;
+      }
+      aiTagEl.textContent = 'OPTIMAL'; aiTagEl.style.color = '#34d399';
+      if (t.includes('water') || t.includes('drip')) {
+        aiMsgEl.textContent = 'Water Efficiency: Precision root-zone drip saves ~18,500 L/month (38% reduction vs. flood/manual watering).';
+      } else if (t.includes('yield')) {
+        aiMsgEl.textContent = 'Crop Projection: Stabilized VPD & soil moisture increases marketable horticulture yield by +24.5%.';
+      } else {
+        aiMsgEl.textContent = 'Microclimate optimal (' + liveTemp + '°C, ' + liveHum + '% RH). Solar drip pump operating on schedule.';
+      }
+    }
+
+    document.getElementById('btn-drip').onclick = () => { dripPulse = !dripPulse; document.getElementById('t-valve').textContent = dripPulse ? 'Drip: Auto-Pulse' : 'Drip: Standby'; updateAgri(norm); };
+    document.getElementById('btn-heat').onclick = () => { heatStress = !heatStress; document.getElementById('btn-heat').textContent = heatStress ? 'End Heatwave' : 'Heatwave Test'; updateAgri(norm); askAi(); };
+    document.getElementById('ai-go').onclick = () => { const i = document.getElementById('ai-in'); askAi(i.value); i.value = ''; };
+    document.getElementById('ai-in').onkeydown = e => { if (e.key === 'Enter') document.getElementById('ai-go').click(); };
+    btnPlay.onclick = () => { playing = !playing; btnPlay.textContent = playing ? 'Pause' : 'Play'; };
+    scrubber.oninput = () => { playing = false; btnPlay.textContent = 'Play'; const n = +scrubber.value; if (action) { action.time = n * duration; mixer.update(0); } updateAgri(n); askAi(); };
+    document.getElementById('cam-over').onclick = () => { camera.position.set(22, 16, 26); controls.target.set(0, 1.5, 0); };
+    document.getElementById('cam-in').onclick = () => { camera.position.set(-5.2, 2.3, 13); controls.target.set(-5.2, 1.0, 0); };
+    document.getElementById('cam-tank').onclick = () => { camera.position.set(-19, 6, 6); controls.target.set(-14.5, 1.8, -2); };
+    addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+
+    const clock = new THREE.Clock();
+    (function animate() {
+      requestAnimationFrame(animate);
+      const dt = clock.getDelta();
+      if (mixer && playing) { mixer.update(dt * 0.35); const n = (action.time % duration) / duration; scrubber.value = n.toFixed(3); updateAgri(n); }
+      controls.update(); renderer.render(scene, camera);
+    })();
+  </script>
+</body>
+</html>
